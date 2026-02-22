@@ -1,0 +1,485 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+#include <limits>
+#include <sstream>
+#include <algorithm>
+#include <vector>
+using namespace std;
+
+//problem4
+void  main_E4 (){
+//list contains cipher of every character
+    string code[26] ={ "aaaaa", "aaaab", "aaaba", "aaabb", "aabaa", "aabab", "aabba","aabbb","abaaa", "abaab", "ababa", "ababb", "abbaa", "abbab", "abbba", "abbbb","baaaa","baaab", "baaba", "baabb", "babaa", "babab", "babba", "babbb", "bbaaa","bbaab"};
+    string MESSAGE;
+    string message;
+    cout << "Enter your message: \n";
+    getline (cin >> ws, message);
+//convert text to uppercase
+    for (int x = 0; x < message.size (); x++)
+    {
+        char chr = toupper (message[x]);
+        MESSAGE = MESSAGE + chr;
+    }
+    cout << "your ciphered message is: ";
+//loop for every index in the string(message)
+    for (int n = 0; n < MESSAGE.size (); n++)
+    {
+        if (isalpha (MESSAGE[n]))
+        {
+            //convert alphabetic char to ascci code in order to number alphabetic chars from 0 to 25
+            int num = int (MESSAGE[n]) - 65;
+            cout << code[num];
+            cout << " ";
+        }
+        else {
+            cout<<MESSAGE[n];
+        }
+    }
+    cout<<endl;
+}
+
+void main_D4() {
+    //list contains cipher of every character
+    string code[26] ={ "aaaaa", "aaaab", "aaaba", "aaabb", "aabaa", "aabab", "aabba","aabbb","abaaa", "abaab", "ababa", "ababb", "abbaa", "abbab", "abbba", "abbbb","baaaa","baaab", "baaba", "baabb", "babaa", "babab", "babba", "babbb", "bbaaa","bbaab"};
+    cout << "Enter your message: \n";
+    string message;
+    string alpha = "";
+    getline(cin >> ws, message);
+    cout<<"==> \"NOTE: IF you enter a non valid code starts with \"a\" or \"b\" it will be ignored\";"<<endl;
+    cout << "your deciphered message is: ";
+    for (int i = 0; i < message.size();) {
+        string alpha = "";
+        if (message[i] == 'a' || message[i] == 'b') {
+            //loop that take every 5 letters in a varibal (alpha)
+            for (int m = 0; m < 5; m++) {
+                alpha = alpha + message[i + m];
+            }
+            //searching for equivalent alphaptic char
+            for (int x = 0; x < 26; x++) {
+                if (alpha == code[x]) {
+                    //convert ascci number to its alphabetic char
+                    x = x + 65;
+                    cout << (char) x;
+                }
+            }
+            i += 5;
+        }
+        else if (message[i] == ' ' && message[i+1]!=' ' ) {
+            i++;
+        }
+        else if (message[i] == ' ' && message[i+1]==' ') {
+            cout<<" ";
+            i++;
+        }
+        else {
+            cout << message[i];
+            i++;
+        }
+
+    }
+    cout<<endl;
+}
+
+
+//problem 6
+
+// Function to check if the input string contains only distinct numbers.
+bool is_ValidKey(const string& input) {
+    stringstream ss(input);
+    int num;
+    vector<int> numbers;
+
+    while (ss >> num) {
+        if (num < 1 || num > 5) {
+            return false; // Numbers should be in the range 1-5
+        }
+
+        auto it = find(numbers.begin(), numbers.end(), num);
+        if (it != numbers.end()) {
+            return false; // Numbers should be distinct
+        }
+
+        numbers.push_back(num);
+    }
+
+    return numbers.size() == 5;
+}
+
+// Function to encrypt a message using Polybius Square matrix.
+string encrypt_message(const char matrix[6][6], const string& message) {
+    string encrypted_message = "";
+    for (char ch : message) {
+        char current_char = toupper(ch);
+        if (current_char == 'J') {
+            current_char = 'I';
+        }
+        if (current_char >= 'A' && current_char <= 'Z') {
+            for (int i = 1; i < 6; i++) {
+                for (int j = 1; j < 6; j++) {
+                    if (current_char == matrix[i][j]) {
+                        encrypted_message += matrix[0][i];
+                        encrypted_message += matrix[j][0];
+                    }
+                }
+            }
+        }
+    }
+    return encrypted_message;
+}
+
+// Function to decrypt a message using Polybius Square matrix
+string decrypt_message(const char matrix[6][6], const string& message) {
+    string decrypted_message = "";
+    for (int i = 0; i < message.length(); i += 2) {
+        char rowChar = message[i];
+        char colChar = message[i + 1];
+
+        int row, col;
+        for (int j = 1; j < 6; j++) {
+            if (rowChar == matrix[0][j]) {
+                row = j;
+            }
+            if (colChar == matrix[j][0]) {
+                col = j;
+            }
+        }
+        decrypted_message += matrix[row][col];
+    }
+    return decrypted_message;
+}
+void main_E6(){
+    string key;
+    // Keep prompting the user until a valid key is entered
+    do {
+        cout << "Please enter the key (5 distinct numbers from 1 to 5 separated by spaces): "<<endl;
+        getline(cin, key);
+
+        if (!is_ValidKey(key)) {
+            cout << "Invalid key. Please enter 5 distinct numbers from 1 to 5 separated by spaces." << endl;
+        }
+    } while (!is_ValidKey(key));
+
+    // analyse the validated key input
+    stringstream key_stream(key);
+    int c[5];
+    for (int i = 0; i < 5; i++) {
+        key_stream >> c[i];
+    }
+
+    // Create a 6x6 Polybius Square matrix with the user-entered key
+    char matrix[6][6];
+    int k = 0;
+
+    // Fill the first row with the key (setting the first index as an empty char)
+    for (int i = 1; i < 6; i++) {
+        matrix[0][0] = ' ' ;
+        matrix[0][i] = c[i - 1] + '0';
+    }
+
+    // Fill the first column with the key (setting the first index as an empty char)
+    for (int i = 1; i < 6; i++) {
+        matrix[0][0] = ' ' ;
+        matrix[i][0] = c[i - 1] + '0';
+    }
+
+    // Fill the remaining positions with the alphabet (excluding 'J')
+    for (int i = 1; i < 6; i++) {
+        for (int j = 1; j < 6; j++) {
+            char next_char;
+            do {
+                next_char = 'A' + k;
+                k++;
+            } while (next_char == 'J');
+
+            matrix[i][j] = next_char;
+        }
+    }
+
+    // Display the Polybius Square matrix
+    cout << "\nThe Polybius Square matrix is:\n";
+    for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < 6; j++) {
+            cout << matrix[i][j] << " ";
+        }
+        cout << endl;
+    }
+    string message;
+    {
+        do {
+            cout << "\nPlease enter the message you want to encrypt (should contain at least one alphabetical character): ";
+            getline(cin, message);
+
+            if (all_of(message.begin(), message.end(), [](char c) { return isdigit(c) || isspace(c); })) {
+                cout << "Invalid message. Please enter a message with at least one alphabetical character." << endl;
+            }
+        } while (all_of(message.begin(), message.end(), [](char c) { return isdigit(c) || isspace(c); }));
+
+
+        // Encrypt the message using the Polybius Square matrix
+        string Encrypted_Message = encrypt_message(matrix, message);
+
+        cout << "\nEncrypted message: " << Encrypted_Message << endl;
+    }
+}
+
+void main_D6() {
+    string key;
+
+    // Keep prompting the user until a valid key is entered
+    do {
+        cout << "Please enter the key ((1-5) distinct numbers separated by spaces): ";
+        getline(cin, key);
+
+        if (!is_ValidKey(key)) {
+            cout << "Invalid key. Please enter (1-5) distinct numbers separated by spaces." << endl;
+        }
+    } while (!is_ValidKey(key));
+
+    // analyse the validated key input
+    stringstream keyStream(key);
+    int c[5];
+    for (int i = 0; i < 5; i++) {
+        keyStream >> c[i];
+    }
+
+    // Create a 6x6 Polybius Square matrix with the user-entered key
+    char matrix[6][6];
+    int k = 0;
+
+    // Fill the first row with the key (setting the first index as an empty char)
+    for (int i = 1; i < 6; i++) {
+        matrix[0][0] = ' ';
+        matrix[0][i] = c[i - 1] + '0';
+    }
+
+    // Fill the first column with the key (setting the first index as an empty char)
+    for (int i = 1; i < 6; i++) {
+        matrix[0][0] = ' ';
+        matrix[i][0] = c[i - 1] + '0';
+    }
+
+    // Fill the remaining positions with the alphabet (excluding 'J')
+    for (int i = 1; i < 6; i++) {
+        for (int j = 1; j < 6; j++) {
+            char next_char;
+            do {
+                next_char = 'A' + k;
+                k++;
+            } while (next_char == 'J');
+
+            matrix[i][j] = next_char;
+        }
+    }
+
+    // Display the Polybius Square matrix
+    cout << "\nThe Polybius Square matrix is:\n";
+    for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < 6; j++) {
+            cout << matrix[i][j] << " ";
+        }
+        cout << endl;
+    }
+    string message;
+
+    // Keep prompting the user until a valid message with an even number of characters is entered
+    do {
+        cout << "\nPlease enter the message you want to decrypt (should contain an even number of numerical characters): ";
+        getline(cin, message);
+
+        if (all_of(message.begin(), message.end(), [](char c) { return isalpha(c) || isspace(c); })) {
+            cout << "Invalid message. Please enter a message with an even number of numerical characters." << endl;
+        } else {
+            // Check if the entered numbers are within the valid range
+            bool valid_range = true;
+            for (char c : message) {
+                if (isdigit(c)) {
+                    int num = c - '0';
+                    if (num < 1 || num > 5) {
+                        valid_range = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!valid_range || message.length() % 2 != 0) {
+                cout << "Invalid input. Please enter an even number of numbers within the range (1-5)." << endl;
+            } else {
+                break; // Break out of the loop if the input is valid
+            }
+        }
+    } while (true);
+
+    // Decrypt the message using the Polybius Square matrix
+    string Decrypted_Message = decrypt_message(matrix, message);
+    cout << "\nDecrypted message: " << Decrypted_Message << endl;
+}
+
+// problem 9
+
+string Valid_Text(string input){  //filter out non-alphabetic characters from the input
+    string Plain_Text = "";
+    for (char& c : input){
+        if(isalpha(c)){
+            Plain_Text += tolower(c); //making every letter lower case
+        }
+        else
+        {
+            continue;
+        }
+    }
+    return Plain_Text;
+}
+
+//output the encrypted message by rail fence pattern as :
+/* when I input "my own"
+ * m     n  diffrence between indesies here = 4
+ *  y    w  diffrence between indesies here = 2
+ *    o     diffrence between indesies here = 4
+*/
+
+void rail_fence_encryption(string fixed_input){
+    cout<<"NOTE : Non-alphabetic inputs are ignored."<<endl;
+    cout<<"HERE IS YOUR ENCRYPTED MESSAGE : " << endl << "==>";
+    for(int i = 0 ; i < fixed_input.size() ; i += 4 ){ //printing first row
+        cout<<fixed_input[i];
+    }
+    for(int n = 1 ; n < fixed_input.size() ; n += 2 ){ //printing second row
+        cout<<fixed_input[n];
+    }
+    for(int k = 2 ; k < fixed_input.size() ; k += 4 ) { //printing third row
+        cout <<fixed_input[k];
+    }
+    cout<<endl;
+}
+void main_E9(){
+    cout<<"WELCOME TO THE RAIL-FENCE ENCRYPTION METHOD"<<endl;
+    cout<<"==========================================="<<endl;
+    cout<<"Please enter your message :" <<endl;
+    string input ;
+    getline(cin , input);
+    string fixed_input = Valid_Text(input); //filtering input text
+    rail_fence_encryption(fixed_input);     //encrypt it
+}
+
+//output the decrypted message by rail fence pattern.
+/* when I input "mnywo"
+ * m     n (1st loop) diffrence between indesies here = 4
+ *  y    w (2nd loop) diffrence between indesies here = 2
+ *    o    (3rd loop) diffrence between indesies here = 4
+*/
+
+void rail_fence_decryption(const string& input) {//decryption function to fill in a string the decrptes message.
+    int len = input.length();
+    string text = Valid_Text(input);
+    string plain_text(len, ' '); // Initialize a string with spaces
+    int index = 0; //to loop over the encrypted message.
+    for (int i = 0 ; i < len ; i += 4) {
+        plain_text[i] = text[index++];
+    }
+    for (int n = 1 ; n < len ; n += 2) {
+        plain_text[n] = text[index++];
+    }
+    for (int k = 2 ; k < len ; k += 4) {
+        plain_text[k] = text[index++];
+    }
+    cout<<"NOTE : Non-alphabetic inputs are ignored"<<endl;
+    cout << "HERE IS YOUR DECRYPTED MESSAGE : " << '\n' <<"==>"<< plain_text << endl;
+}
+void main_D9() {
+    cout << "WELCOME TO THE RAIL-FENCE DECRYPTION METHOD" << endl;
+    cout << "===========================================" << endl;
+    cout<<"Please enter your message :" <<endl;
+    string input ;
+    getline(cin , input);//get the encrypted message
+    string fixed_input = Valid_Text(input); //filtering input text
+    rail_fence_decryption(fixed_input);     //decrypt it
+}
+
+
+//menu functions
+int Valid_Choice() {
+    int Number;
+    while(true) {
+        string input1;
+        getline(cin , input1);
+        if (input1.find_first_not_of("0123456789") != string::npos) {  // Check if the input contains only digits.
+            cout << "Invalid input. Please enter a valid number :" << endl;
+            continue;   //This line causes the loop to skip the rest of the current iteration and start a new one if the input is invalid.
+        }
+        //check validation.
+        try {
+            Number = stoi(input1); // convert input to an integer
+            if (Number < 1 || Number > 3) {
+                cout << "Please enter a valid number : " << endl;
+                continue;
+            } else
+            {
+                break;  //This line sets the flag to false once a valid number is entered, terminating the loop.
+            }
+        }
+        catch (const invalid_argument &e){ //to prevent error when the user click enter without write anything
+            cout << "Invalid input. Please enter a valid number : " <<endl;
+            cin.clear();    // Clear error flags
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+        catch (const out_of_range &e) {   //to prevent error when the user input a very big ranged number.
+            cout << "Input out of range. Please enter a valid number within the range :" <<endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+    }
+    return Number;
+}
+
+//menu optipns.
+void menu () { //it works until user exit.
+    bool flag = true ;
+    while (flag) {
+        cout << "===========================================" << endl;
+        cout << "WELCOME TO OUR CIPHER PROGRAM , OUR DEAR USER" << endl;
+        cout << "What would you like to do ? " << '\n' << "(1) Encrypt a message" << '\n' << "(2) Decrypt a message"
+             << '\n'
+             << "(3) EXIT"<<endl;
+
+        int choice = Valid_Choice();
+        if (choice == 1) {
+            cout << "WELCOME TO THE ENCRYPTION PROGRAM" << endl;
+            cout << "=================================" << endl;
+            cout << "Please choose the encryption method : " << '\n' << "(1)Baconian Cipher " << '\n'
+                 << "(2)Polybius-Square Cipher"
+                 << '\n' << "(3)Rail-Fence Cipher"<<endl;
+            int choice_encrypt = Valid_Choice();
+            if (choice_encrypt == 1) {
+                main_E4();
+            } else if (choice_encrypt == 2) {
+                main_E6();
+            } else {
+                main_E9();
+            }
+        } else if (choice == 2) {
+            cout << "WELCOME TO THE DECRYPTION PROGRAM" << endl;
+            cout << "=================================" << endl;
+            cout << "Please choose the decryption method : " << '\n' << "(1)Baconian Cipher " << '\n'
+                 << "(2)Polybius-Square Cipher"
+                 << '\n' << "(3)Rail-Fence Cipher"<<endl;
+            int choice_decrypt = Valid_Choice();
+            if ((choice_decrypt) == 1) {
+                main_D4();
+            } else if ((choice_decrypt) == 2) {
+                main_D6();
+            } else {
+                main_D9();
+            }
+        } else {
+            cout << "THE PROGRAM HAS ENDED"<<endl;
+            flag = false;
+        }
+    }
+}
+
+int main(){
+    menu();
+}
